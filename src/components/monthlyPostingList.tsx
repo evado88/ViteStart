@@ -35,6 +35,24 @@ export const MonthlyPostingsList: React.FC<MonthlyPostArgs> = ({
 }: MonthlyPostArgs) => {
   const gridRef = useRef<any>(null);
 
+  // the link a posting row opens (admins review; members view/edit/upload)
+  const postingLink = (row: any) => {
+    const viewAdminLink = `/admin/monthly-postings/view/${row.id}`;
+    const viewMemberLink = `/my/monthly-posting/view/${row.id}`;
+    const editMemberLink = `/my/monthly-posting/edit/${row.id}`;
+    const uploadMemberPOPLink = `/my/monthly-posting/pop-upload/${row.id}`;
+    if (isMember) {
+      if (row.status?.status_name == "Draft") return editMemberLink;
+      if (row.stage?.stage_name == "Awaiting POP Upload")
+        return uploadMemberPOPLink;
+      return viewMemberLink;
+    }
+    return viewAdminLink;
+  };
+
+  const memberName = (row: any) =>
+    `${row?.user?.fname ?? ""} ${row?.user?.lname ?? ""}`.trim();
+
   return (
     /* start title */
     <Card showHeader={false}>
@@ -95,45 +113,39 @@ export const MonthlyPostingsList: React.FC<MonthlyPostArgs> = ({
           />
         </Toolbar>
         <Column dataField="id" caption="ID" hidingPriority={17}></Column>
-        <Column
-          dataField="date"
-          caption="Name"
-          dataType="date"
-          format={"MMMM yyy"}
-          hidingPriority={16}
-          cellRender={(e) => {
-            const getLink = () => {
-              const viewAdminLink = `/admin/monthly-postings/view/${e.data.id}`;
-              const viewMemberLink = `/my/monthly-posting/view/${e.data.id}`;
-              const editMemberLink = `/my/monthly-posting/edit/${e.data.id}`;
-              const uploadMemberPOPLink = `/my/monthly-posting/pop-upload/${e.data.id}`;
-
-              //check if this is a member
-              if (isMember) {
-                //member
-                //check if draft
-                if (e.data.status.status_name == "Draft") {
-                  //draft
-                  return editMemberLink;
-                } else {
-                  //check if awaiting POP
-                  if (e.data.stage.stage_name == "Awaiting POP Upload") {
-                    //pop upload
-                    return uploadMemberPOPLink;
-                  } else {
-                    //view only
-                    return viewMemberLink;
-                  }
-                }
-              } else {
-                //admin
-                return viewAdminLink;
-              }
-            };
-
-            return <a href={getLink()}>{e.text}</a>;
-          }}
-        ></Column>
+        {/* members see the posting month as the link; admins see the member's
+            full name (the month stays available as a hidden "Month" column) */}
+        {isMember && (
+          <Column
+            dataField="date"
+            caption="Name"
+            dataType="date"
+            format={"MMMM yyy"}
+            hidingPriority={16}
+            cellRender={(e) => <a href={postingLink(e.data)}>{e.text}</a>}
+          ></Column>
+        )}
+        {!isMember && (
+          <Column
+            caption="Name"
+            dataField="user.fname"
+            calculateCellValue={(row: any) => memberName(row)}
+            hidingPriority={16}
+            cellRender={(e) => (
+              <a href={postingLink(e.data)}>{memberName(e.data)}</a>
+            )}
+          ></Column>
+        )}
+        {!isMember && (
+          <Column
+            dataField="date"
+            caption="Month"
+            dataType="date"
+            format={"MMMM yyy"}
+            hidingPriority={16}
+            visible={false}
+          ></Column>
+        )}
         <Column
           dataField="stage.stage_name"
           caption="Stage"
@@ -167,18 +179,21 @@ export const MonthlyPostingsList: React.FC<MonthlyPostArgs> = ({
           caption="Shares (Osawe)"
           format={",##0.###"}
           hidingPriority={11}
+          visible={isMember}
         ></Column>
         <Column
           dataField="shares"
           caption="Shares (Osacco)"
           format={",##0.###"}
           hidingPriority={10}
+          visible={isMember}
         ></Column>
         <Column
           dataField="social"
           caption="Social"
           format={",##0.###"}
           hidingPriority={9}
+          visible={isMember}
         ></Column>
         <Column
           dataField="missed_meeting_penalty"
@@ -206,17 +221,20 @@ export const MonthlyPostingsList: React.FC<MonthlyPostArgs> = ({
           caption="Interest"
           format={",##0.###"}
           hidingPriority={5}
+          visible={isMember}
         ></Column>
         <Column
           dataField="loan_month_repayment"
           format={",##0.###"}
           caption="Loan Repayment"
           hidingPriority={4}
+          visible={isMember}
         ></Column>
         <Column
           dataField="loan_application"
           caption="Loan"
           hidingPriority={3}
+          visible={isMember}
         ></Column>
         <Column
           dataField="user.email"
