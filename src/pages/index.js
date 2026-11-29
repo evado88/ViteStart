@@ -4,6 +4,8 @@ export { default as NotFoundPage } from './404'
 export { default as UnauthorizedPage } from './401'
 //Auth
 export { default as LoginPage } from '../auth/login'
+export { default as SetPasswordPage } from '../auth/set_password'
+export { default as ForgotPasswordPage } from '../auth/forgot_password'
 
 //All users
 export { default as PasswordPage } from './password'

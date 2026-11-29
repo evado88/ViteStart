@@ -235,7 +235,8 @@ const Login = () => {
               </Button>
 
               <p className="auth-help">
-                Forgotten your password? Please contact the secretariat.
+                Forgotten your password?{" "}
+                <Link to="/forgot-password">Reset it here</Link>
               </p>
               <p className="auth-help">
                 New to the app?{" "}

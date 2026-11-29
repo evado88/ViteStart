@@ -13,6 +13,8 @@ import {
   NotFoundPage,
   //Auth
   LoginPage,
+  SetPasswordPage,
+  ForgotPasswordPage,
   //dictionairies
   StatusesPage,
   TransactionSourcesPage,
@@ -305,6 +307,9 @@ function App() {
         </Route>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage></LoginPage>} />
+          {/* set a password from the one-time email link / forgot password */}
+          <Route path="/set-password" element={<SetPasswordPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
         {/* public help: reachable without signing in (linked from the login page) */}
         <Route path="/tutorials" element={<TutorialsPage publicView />} />

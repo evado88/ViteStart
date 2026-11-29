@@ -263,6 +263,16 @@ const PostingPeriodEdit = () => {
     return AppInfo.htmlToolbar;
   }, []);
 
+  // posting windows are anchored to the last Sunday of the PREVIOUS month, so
+  // the start dates can fall in that month - allow dates from its first day
+  const windowMin = useMemo(() => {
+    if (!periodStart) return undefined;
+    const [y, m] = periodStart.split("-").map(Number);
+    const py = m === 1 ? y - 1 : y;
+    const pm = m === 1 ? 12 : m - 1;
+    return `${py}-${String(pm).padStart(2, "0")}-01`;
+  }, [periodStart]);
+
   return (
     <div id="pageRoot" className="page-content">
       <LoadPanel
@@ -455,7 +465,7 @@ const PostingPeriodEdit = () => {
                       displayFormat={"dd MMMM yyyy"}
                       placeholder="Posting Start Date"
                       dateSerializationFormat="yyyy-MM-dd"
-                      min={periodStart!}
+                      min={windowMin}
                       max={periodEnd!}
                       value={postingDateStart!}
                       disabled={error || saving}
@@ -476,7 +486,7 @@ const PostingPeriodEdit = () => {
                       displayFormat={"dd MMMM yyyy"}
                       placeholder="Posting End Date"
                       dateSerializationFormat="yyyy-MM-dd"
-                      min={periodStart!}
+                      min={windowMin}
                       max={periodEnd!}
                       value={postingDateEnd!}
                       disabled={error || saving}
@@ -502,7 +512,7 @@ const PostingPeriodEdit = () => {
                       displayFormat={"dd MMMM yyyy"}
                       placeholder="Late Posting Start Date"
                       dateSerializationFormat="yyyy-MM-dd"
-                      min={periodStart!}
+                      min={windowMin}
                       max={periodEnd!}
                       value={latePostingStartDate!}
                       disabled={error || saving}
@@ -523,7 +533,7 @@ const PostingPeriodEdit = () => {
                       displayFormat={"dd MMMM yyyy"}
                       placeholder="Late Posting End Date"
                       dateSerializationFormat="yyyy-MM-dd"
-                      min={periodStart!}
+                      min={windowMin}
                       max={periodEnd!}
                       value={latePostingEndDate!}
                       disabled={error || saving}
@@ -547,7 +557,7 @@ const PostingPeriodEdit = () => {
                       displayFormat={"dd MMMM yyyy"}
                       placeholder="Mid Posting Start Date"
                       dateSerializationFormat="yyyy-MM-dd"
-                      min={periodStart!}
+                      min={windowMin}
                       max={periodEnd!}
                       value={midPostingStartDate!}
                       disabled={error || saving}
@@ -568,7 +578,7 @@ const PostingPeriodEdit = () => {
                       displayFormat={"dd MMMM yyyy"}
                       placeholder="Mid Posting End Date"
                       dateSerializationFormat="yyyy-MM-dd"
-                      min={periodStart!}
+                      min={windowMin}
                       max={periodEnd!}
                       value={midPostingEndDate!}
                       disabled={error || saving}

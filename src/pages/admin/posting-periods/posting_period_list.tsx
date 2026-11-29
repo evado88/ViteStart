@@ -27,11 +27,8 @@ const AdminPostingPeriods = () => {
   const [data, setData] = useState([]);
   const {
     periodYear,
-    periodMonth,
     UpdatePeriodYear,
-    UpdatePeriodMonth,
     periodYearData,
-    periodMonthData,
   } = usePeriod();
   const [loadingText, setLoadingText] = useState("Loading data...");
   const [loading, setLoading] = useState(true);
@@ -61,23 +58,15 @@ const AdminPostingPeriods = () => {
   };
 
   useEffect(() => {
-    loadData(
-      `posting-periods/year/${periodYear}/month/${periodMonth}/status/0`,
-    );
-  }, [periodYear, periodMonth]);
+    // show the whole year: the API returns periods with month <= filter, so
+    // month 12 lists all of them (e.g. December is visible before December)
+    loadData(`posting-periods/year/${periodYear}/month/12/status/0`);
+  }, [periodYear]);
 
   const changePostingYearPeriod = useCallback(
     (e: SelectBoxTypes.ValueChangedEvent) => {
       console.log("period year changed", e);
       UpdatePeriodYear(e.value);
-    },
-    [],
-  );
-
-  const changePostingMonthPeriod = useCallback(
-    (e: SelectBoxTypes.ValueChangedEvent) => {
-      console.log("period month changed", e);
-      UpdatePeriodMonth(e.value);
     },
     [],
   );
@@ -88,17 +77,6 @@ const AdminPostingPeriods = () => {
         dataSource={periodYearData}
         value={periodYear}
         onValueChanged={changePostingYearPeriod}
-      />
-    );
-  };
-  const periodMonthFilterComponent = () => {
-    return (
-      <SelectBox
-        dataSource={periodMonthData}
-        displayExpr={"text"}
-        valueExpr={"value"}
-        value={periodMonth}
-        onValueChanged={changePostingMonthPeriod}
       />
     );
   };
@@ -119,7 +97,6 @@ const AdminPostingPeriods = () => {
             data={data}
             loadingText={loadingText}
             filterYearComponent={periodYearFilterComponent()}
-            filterMonthComponent={periodMonthFilterComponent()}
             isMember={false}
           />
         </Col>
