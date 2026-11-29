@@ -77,6 +77,7 @@ import {
   GuarantorsPage,
   PaymentMethodsPage,
   GuarantorSubmitPage,
+  GuarantorRequestPage,
   GuarantorPage,
   PaymentMethodSubmitPage,
   PaymentMethodPage,
@@ -289,7 +290,7 @@ function App() {
           <Route path="/my/loans/list" element={<MemberLoansPage/>} />
           <Route path="/my/guarantors/list" element={<GuarantorsPage/>} />
           <Route path="/my/guarantors/approvals" element={<GuarantorApprovalsPage/>} />
-          <Route path="/my/guarantors/submit" element={<GuarantorSubmitPage/>} />
+          <Route path="/my/guarantors/request" element={<GuarantorRequestPage/>} />
           <Route path="/my/guarantors/edit/:eId" element={<GuarantorSubmitPage/>} />
           <Route path="/my/guarantors/view/:eId" element={<GuarantorPage/>} />
           <Route path="/my/guarantors/review/:eId" element={<GuarantorApprovePage/>} />

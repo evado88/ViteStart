@@ -98,7 +98,7 @@ const MyMemberQuery = () => {
     return status == "Approved" || status == "Rejected";
   };
 
-  const unsubmitButton = () => {
+  const cancelButton = () => {
     if (
       stage == "Submitted" &&
       status == "Submitted" &&
@@ -110,12 +110,12 @@ const MyMemberQuery = () => {
           <div className="dx-field-value">
             <Button
               width="100%"
-              type={saving ? "normal" : "default"}
+              type={saving ? "normal" : "danger"}
               disabled={loading || error || saving}
-              onClick={() => onFormUnsubmit()}
+              onClick={() => onFormCancel()}
             >
               <LoadIndicator className="button-indicator" visible={saving} />
-              <span className="dx-button-text">Unsubmit</span>
+              <span className="dx-button-text">Cancel request</span>
             </Button>
           </div>
         </div>
@@ -125,38 +125,28 @@ const MyMemberQuery = () => {
     }
   };
 
-  const onFormUnsubmit = () => {
+  const onFormCancel = () => {
     let result = confirm(
-      `Are you sure you want to unsubmit this ${pageConfig.Single}?`,
-      "Confirm submission",
+      `Are you sure you want to cancel this guarantor request? It will be ` +
+        `removed and the member will no longer be able to approve it.`,
+      "Confirm cancellation",
     );
     result.then((dialogResult) => {
       if (dialogResult) {
-        unsubmitPosting();
+        cancelRequest();
       }
     });
   };
-  const unsubmitPosting = () => {
+  const cancelRequest = () => {
     setSaving(true);
 
-    const newData = {
-      status_id: Assist.STATUS_DRAFT,
-      stage_id: Assist.STAGE_AWAITING_SUBMISSION,
-    };
-    const postData = { ...meetingDetail, ...newData };
-
     setTimeout(() => {
-      Assist.postPutData(
-        pageConfig.Title,
-        `guarantors/update/${eId}`,
-        postData,
-        1,
-      )
-        .then((data) => {
+      Assist.deleteData(pageConfig.Title, `guarantors/delete/${eId}`)
+        .then(() => {
           setSaving(false);
 
           Assist.showMessage(
-            `You have successfully unsubmitted the ${pageConfig.Single}!`,
+            `You have cancelled the guarantor request.`,
             "success",
           );
 
@@ -195,7 +185,7 @@ const MyMemberQuery = () => {
             <GuarantorDetail
               showMember={true}
               guarantor={meetingDetail}
-              unsubmitComponent={unsubmitButton()}
+              unsubmitComponent={cancelButton()}
             />
           )}
         </Col>

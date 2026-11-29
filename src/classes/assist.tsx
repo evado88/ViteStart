@@ -640,6 +640,52 @@ class Assist {
     });
   }
 
+  /**Deletes a record with an HTTP DELETE to the given url (the id is in the url)
+   * @param {string} title The title of the item being deleted
+   * @param {string} url The delete url, e.g. "guarantors/delete/5"
+   * @returns the server response data
+   */
+  static async deleteData(title: string, url: string) {
+    Assist.log(
+      `Starting to delete ${title} from server using url ${AppInfo.apiUrl + url}`,
+      "log",
+    );
+
+    return new Promise(function (myResolve, myReject) {
+      axios({
+        method: "delete",
+        url: `${AppInfo.apiUrl}${url}`,
+      })
+        .then((response) => {
+          Assist.log(
+            `Response completed when deleting ${title} from server with status ${response.status}`,
+          );
+
+          if (response.status !== 200) {
+            myReject(`Unable to delete ${title}. Error code ${response.status}`);
+          } else {
+            myResolve(response.data);
+          }
+        })
+        .catch((err) => {
+          let message = `Unable to delete ${title} `;
+
+          if (err.response != null) {
+            if (Array.isArray(err.response.data.detail)) {
+              const field = err.response.data.detail[0].loc[1];
+              message += `: ${err.response.data.detail[0].msg} ${field}`;
+            } else {
+              message += `: ${err.response.data.detail}`;
+            }
+          } else {
+            message += ": Please try again";
+          }
+
+          myReject(message);
+        });
+    });
+  }
+
   /**Deletes the specified item
    * @param {string} title The tile of the item being deleted
    * @param {string} key The id of the record to delete

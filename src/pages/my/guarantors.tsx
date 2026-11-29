@@ -73,8 +73,8 @@ const MemberQueries = () => {
   const addButtonOptions = useMemo(
     () => ({
       icon: "add",
-      text: "New Guarantor",
-      onClick: () => navigate("/my/guarantors/submit"),
+      text: "Request Guarantor",
+      onClick: () => navigate("/my/guarantors/request"),
     }),
     [],
   );

@@ -41,7 +41,7 @@ const GuarantorEdit = () => {
   const [error, setError] = useState(false);
   const hasRun = useRef(false);
 
-  const pageConfig = new PageConfig(`New Guarantor`, "", "", "Guarantor", "", [
+  const pageConfig = new PageConfig(`Edit Guarantor`, "", "", "Guarantor", "", [
     Assist.ROLE_MEMBER,
   ]);
 
@@ -58,28 +58,22 @@ const GuarantorEdit = () => {
       return;
     }
 
-    //only load config for new items to get approval levels and other data
+    //load the guarantor being edited, plus config for approval levels
     setLoading(true);
     setTimeout(() => {
       Assist.loadData("Configuration", AppInfo.configApiUrl)
         .then((data) => {
-          if (pageConfig.Id != 0) {
-            Assist.loadData(pageConfig.Single, `guarantors/id/${eId}`)
-              .then((postData) => {
-                setLoading(false);
-                updateVaues(postData, true);
-                setConfig(data);
-              })
-              .catch((message) => {
-                setLoading(false);
-                setError(true);
-                Assist.showMessage(message, "error");
-              });
-          } else {
-            setLoading(false);
-            setConfig(data);
-            setError(false);
-          }
+          Assist.loadData(pageConfig.Single, `guarantors/id/${eId}`)
+            .then((postData) => {
+              setLoading(false);
+              updateVaues(postData, true);
+              setConfig(data);
+            })
+            .catch((message) => {
+              setLoading(false);
+              setError(true);
+              Assist.showMessage(message, "error");
+            });
         })
         .catch((message) => {
           setLoading(false);
@@ -141,9 +135,7 @@ const GuarantorEdit = () => {
     setTimeout(() => {
       Assist.postPutData(
         pageConfig.Title,
-        pageConfig.Id == 0
-          ? `guarantors/create`
-          : `guarantors/update/${pageConfig.Id}`,
+        `guarantors/update/${pageConfig.Id}`,
         postData,
         pageConfig.Id,
       )

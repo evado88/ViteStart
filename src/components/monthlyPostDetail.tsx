@@ -67,6 +67,16 @@ export const MonthlyPostDetail = ({
           <Field title="Penalty" staticContent={true}>
             <strong>{Assist.formatCurrency(monthlyPosting.penalty)}</strong>
           </Field>
+          <Field title="Late Posting Penalty" staticContent={true}>
+            <strong>
+              {Assist.formatCurrency(monthlyPosting.late_post_penalty)}
+            </strong>
+          </Field>
+          <Field title="Missed Meeting Penalty" staticContent={true}>
+            <strong>
+              {Assist.formatCurrency(monthlyPosting.missed_meeting_penalty)}
+            </strong>
+          </Field>
         </Fieldset>
 
         <div className="dx-fieldset">
