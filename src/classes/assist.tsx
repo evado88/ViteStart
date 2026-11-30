@@ -30,8 +30,18 @@ axios.interceptors.request.use((config) => {
 axios.interceptors.response.use(
   (response) => response,
   (error) => {
+    const url: string = error?.config?.url || "";
+    // these endpoints return 401 to report a bad code / password / expired
+    // verification - not an expired session. Let the caller show the message
+    // instead of logging the (still signed-in) user out and losing it.
+    const credentialEndpoint =
+      url.includes("/auth/") || url.includes("/users/update-password");
     const onPublicPage = window.location.pathname.startsWith("/login");
-    if (error?.response?.status === 401 && !onPublicPage) {
+    if (
+      error?.response?.status === 401 &&
+      !onPublicPage &&
+      !credentialEndpoint
+    ) {
       localStorage.removeItem("token");
       window.location.assign("/login");
     }
