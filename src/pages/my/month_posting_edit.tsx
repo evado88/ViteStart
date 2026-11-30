@@ -265,9 +265,11 @@ const PostMonthly = () => {
     setPostingPayMethodData(data.paymentMethods);
     setPostingGuarantorData(data.guarantors);
 
-    setLatePostingStartDate(
-      Assist.updateDateDay(postingDate, data.latePostingStartDay),
-    );
+    // use the period's actual late-posting-start date. The Sunday-anchored
+    // windows can fall in a different calendar month than today (e.g. the
+    // December cycle opens 29 Nov and its late window starts 03 Dec), so
+    // grafting the bare day number onto today's month gave the wrong month.
+    setLatePostingStartDate(data.config.late_posting_date_start);
 
     setLatePostingStartDay(data.latePostingStartDay);
 
