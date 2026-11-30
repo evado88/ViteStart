@@ -118,10 +118,6 @@ const PostMonthly = () => {
     null,
   );
 
-  //loan payment -  minimum 10% if not yet paid on loan
-  const [loanPaymentPercent, setLoanPaymentPercent] = useState<number | null>(
-    null,
-  );
 
   //new loan loan application
   const [loanSavingsRatio, setLoanSavingsRatio] = useState<number | null>(null);
@@ -280,7 +276,6 @@ const PostMonthly = () => {
     setTotalSavingsAmount(data.totalSavings);
 
     setLoanInterestPercent(data.config.loan_interest_rate);
-    setLoanPaymentPercent(data.config.loan_repayment_rate);
     setLoanSavingsRatio(data.config.loan_saving_ratio);
     setLoanApplyLimit(data.config.loan_apply_limit);
 
@@ -507,14 +502,16 @@ const PostMonthly = () => {
     }
   };
 
-  const loanInterestLabel = () => {
-    if (allowLoanInterestPayment()) {
-      //loan available
-      return `${currentLoan.interest_rate}% Loan Interest`;
-    } else {
-      //no loan available
-      return "Loan Interest";
-    }
+  const loanInterestLabel = () => "Loan Interest";
+
+  // the breakdown shown under the field, e.g. "5% of ZMW 8,050.00 = ZMW 402.50".
+  // Uses the real period rate and the amount it is charged on, not the stored
+  // interest_rate (a synthetic per-balance rate for brought-forward loans).
+  const loanInterestDetail = () => {
+    if (!allowLoanInterestPayment()) return "";
+    return `${loanSchedule.interest_rate_applied}% of ${Assist.formatCurrency(
+      loanSchedule.interest_base,
+    )} = ${Assist.formatCurrency(loanSchedule.interest_due)}`;
   };
 
   const loanInterestValue = () => {
@@ -528,17 +525,8 @@ const PostMonthly = () => {
   };
 
   const loanPaymentLabel = () => {
-    if (currentLoan != null) {
-      //loan available
-      if (loanPayments == 0) {
-        return `${loanPaymentPercent}% Loan Repayment`;
-      } else {
-        return `Loan Repayment`;
-      }
-    } else {
-      //no loan available
-      return "Loan Repayment";
-    }
+    // the percentage belongs on the Loan Interest label, not here
+    return "Loan Repayment";
   };
 
   const islatePosting = () => {
@@ -978,7 +966,7 @@ const PostMonthly = () => {
                       >
                         <Validator>
                           <RequiredRule
-                            message={`${currentLoan.interest_rate}% Loan interest amount required`}
+                            message={`${loanSchedule?.interest_rate_applied}% loan interest amount required`}
                           />
                           <CustomRule
                             validationCallback={(e) =>
@@ -993,6 +981,11 @@ const PostMonthly = () => {
                           />
                         </Validator>
                       </NumberBox>
+                    )}
+                    {allowLoanInterestPayment() && (
+                      <div className="dx-field-value-static text-muted">
+                        {loanInterestDetail()}
+                      </div>
                     )}
                     {allowLoanInterestPayment() && isRollover() && (
                       <div className="dx-field-value-static text-muted">
