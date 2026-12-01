@@ -45,6 +45,9 @@ export const MonthlyPostingsList: React.FC<MonthlyPostArgs> = ({
       if (row.status?.status_name == "Draft") return editMemberLink;
       if (row.stage?.stage_name == "Awaiting POP Upload")
         return uploadMemberPOPLink;
+      // a rejected posting opens read-only: it is kept for the record, and the
+      // member posts afresh via "New Monthly Posting" (the server no longer
+      // counts a rejected posting as "already posted")
       return viewMemberLink;
     }
     return viewAdminLink;
