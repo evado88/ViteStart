@@ -69,6 +69,27 @@ const MyDashboard = () => {
 
   const pageConfig = new PageConfig(user.role == 2 ? `Group Dashboard` : `My Dashboard`, "", "", "User", ``);
 
+  // Each statistic links to the page that populates it. Admins (group view) go
+  // to the group-wide approved lists; members go to their own lists. Interest
+  // has no page of its own - it is charged on loans - so it points at loans.
+  const statLinks = isAdmin
+    ? {
+        sharesOsawe: "/admin/shares-osawe/approved",
+        loan: "/admin/loans/approved",
+        interest: "/admin/loans/approved",
+        penalty: "/admin/penalties/approved",
+        share: "/admin/shares-osacco/approved",
+        social: "/admin/social-fund/approved",
+      }
+    : {
+        sharesOsawe: "/my/savings/list",
+        loan: "/my/loans/list",
+        interest: "/my/loans/list",
+        penalty: "/my/penalties/list",
+        share: "/my/shares/list",
+        social: "/my/social-funds/list",
+      };
+
   const loadData = (year: number) => {
     setLoading(true);
 
@@ -217,6 +238,7 @@ const MyDashboard = () => {
             value={Assist.formatCurrency(sharesOsawe)}
             color={"green"}
             icon={"fa fa-life-saver"}
+            url={statLinks.sharesOsawe}
           ></Ticker>
         </Col>
         <Col xl={2} lg={2}>
@@ -225,6 +247,7 @@ const MyDashboard = () => {
             value={Assist.formatCurrency(loanBalance)}
             color={"red"}
             icon={"fa fa-credit-card"}
+            url={statLinks.loan}
           ></Ticker>
         </Col>
         <Col xl={2} lg={2}>
@@ -233,6 +256,7 @@ const MyDashboard = () => {
             value={Assist.formatCurrency(interest)}
             color={"orange"}
             icon={"fa fa-percent"}
+            url={statLinks.interest}
           ></Ticker>
         </Col>
         <Col xl={2} lg={2}>
@@ -241,6 +265,7 @@ const MyDashboard = () => {
             value={Assist.formatCurrency(penalty)}
             color={"red"}
             icon={"fa fa-exclamation-circle"}
+            url={statLinks.penalty}
           ></Ticker>
         </Col>
         <Col xl={2} lg={2}>
@@ -249,6 +274,7 @@ const MyDashboard = () => {
             value={Assist.formatCurrency(share)}
             color={"blue"}
             icon={"fa fa-money"}
+            url={statLinks.share}
           ></Ticker>
         </Col>
         <Col xl={2} lg={2}>
@@ -257,6 +283,7 @@ const MyDashboard = () => {
             value={Assist.formatCurrency(social)}
             color={"green"}
             icon={"fa fa-users"}
+            url={statLinks.social}
           ></Ticker>
         </Col>
       </Row>

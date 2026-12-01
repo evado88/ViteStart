@@ -1,11 +1,13 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import Assist from "../classes/assist";
 import './ticker.css'
 
 // icon: a Font Awesome class such as "fa fa-money" (optional)
-export const Ticker = ({ title, value, color, icon }) => {
+// url:  when given, the whole ticker becomes a link to that page (optional)
+export const Ticker = ({ title, value, color, icon, url }) => {
 
-  return (
+  const card = (
     /* start ticker */
     <div className="card comp-card">
       <div className="card-body">
@@ -32,5 +34,13 @@ export const Ticker = ({ title, value, color, icon }) => {
         </div>
       </div>
     </div>
+  );
+
+  return url ? (
+    <Link to={url} className="ticker-link" aria-label={`${title} — view details`}>
+      {card}
+    </Link>
+  ) : (
+    card
   );
 };
