@@ -15,7 +15,7 @@ const AdminMonthlySubmittedPostings = () => {
   const { user } = useAuth();
 
   const [data, setData] = useState([]);
-  const { period, periodData, updateSelectedPeriod } = usePeriod();
+  const { periodId, periodData, UpdatePeriodId } = usePeriod();
   const [loadingText, setLoadingText] = useState("Loading data...");
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(() => Assist.STATUS_SUBMITTED);
@@ -60,12 +60,12 @@ const AdminMonthlySubmittedPostings = () => {
       return;
     }
 
-    loadData(`monthly-posting/period/${period}/status/${status}`);
+    loadData(`monthly-posting/period/${periodId}/status/${status}`);
   }, []);
 
   const changePostingPeriod = useCallback(
     (e: SelectBoxTypes.ValueChangedEvent) => {
-      updateSelectedPeriod(e.value);
+      UpdatePeriodId(e.value);
       loadData(`monthly-posting/period/${e.value}/status/${status}`);
     },
     [],
@@ -77,7 +77,7 @@ const AdminMonthlySubmittedPostings = () => {
         dataSource={periodData}
         displayExpr="text"
         valueExpr="value"
-        value={period}
+        value={periodId}
         onValueChanged={changePostingPeriod}
       />
     );

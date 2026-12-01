@@ -269,7 +269,9 @@ class Assist {
   }
 
   static getPeriodId(year: number, month: number): string {
-    const date = new Date(year, month);
+    // month is 1-based (1 = January); Date months are 0-based, so subtract one.
+    // Using the day-16 noon avoids any timezone rollover to an adjacent month.
+    const date = new Date(year, month - 1, 16, 12);
     const periodId = date.toISOString().slice(0, 7).replace("-", "");
     return periodId;
   }
